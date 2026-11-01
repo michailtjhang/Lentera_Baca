@@ -39,7 +39,7 @@ export default async function EditNovelPage({ params }: { params: Promise<{ id: 
     return (
         <div className="min-h-screen">
             {/* Page Header */}
-            <div className="sticky top-0 z-10 bg-[#F7F3EC]/90 dark:bg-[#111]/90 backdrop-blur-xl border-b border-black/5 dark:border-white/5 px-6 lg:px-10 py-4">
+            <div className="sticky top-[53px] md:top-0 z-20 bg-[#F7F3EC]/95 dark:bg-[#0f0f0f]/95 backdrop-blur-xl border-b border-black/8 dark:border-white/8 px-6 lg:px-10 py-4">
                 <div className="flex items-center justify-between max-w-7xl mx-auto">
                     <div className="flex items-center gap-4">
                         <Link href="/admin" className="group flex items-center gap-2 text-[0.65rem] font-black uppercase tracking-widest opacity-40 hover:opacity-100 transition-opacity">

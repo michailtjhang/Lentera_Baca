@@ -25,7 +25,7 @@ export default async function ChapterManagementPage({ params }: { params: Promis
     return (
         <div className="min-h-screen">
             {/* Desktop Page Sticky Header */}
-            <div className="sticky top-0 z-20 bg-[#F7F3EC]/90 dark:bg-[#0f0f0f]/90 backdrop-blur-xl border-b border-black/8 dark:border-white/8 px-6 lg:px-10 py-4">
+            <div className="sticky top-[53px] md:top-0 z-20 bg-[#F7F3EC]/95 dark:bg-[#0f0f0f]/95 backdrop-blur-xl border-b border-black/8 dark:border-white/8 px-6 lg:px-10 py-4">
                 <div className="flex items-center justify-between max-w-7xl mx-auto">
                     <div className="flex items-center gap-3.5">
                         <Link 
