@@ -157,51 +157,10 @@ export default function AdminChapterList({ novel, chapters, volumes }: AdminChap
 
         return (
             <tr key={chapter.id} className="hover:bg-black/[0.03] dark:hover:bg-white/[0.03] transition-colors group">
-                <td className="py-3.5 px-4 w-28">
-                    <div className="flex items-center gap-2">
-                        <span className="text-[0.7rem] font-black px-2.5 py-1.5 bg-black/5 dark:bg-white/10 rounded-xl group-hover:bg-[#3E2723] dark:group-hover:bg-white group-hover:text-white dark:group-hover:text-black transition-colors font-mono min-w-[34px] text-center">
-                            #{displayOrder}
-                        </span>
-                        {/* Compact Stepper in Order Column */}
-                        <div className="flex flex-col gap-0.5">
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (prevChapter && !isProcessing && !isThisRowSwapping) {
-                                        handleSwapChapter(chapter.id, prevChapter.id);
-                                    }
-                                }}
-                                disabled={!prevChapter || isProcessing}
-                                className={`w-5 h-5 rounded flex items-center justify-center transition-all ${
-                                    !prevChapter || isProcessing
-                                        ? "opacity-20 cursor-not-allowed text-neutral-400"
-                                        : "cursor-pointer text-neutral-600 dark:text-neutral-300 hover:bg-amber-600 hover:text-white active:scale-90"
-                                }`}
-                                title={prevChapter ? `Naikkan ke #${displayOrder - 1}` : "Sudah di posisi teratas"}
-                            >
-                                <ArrowUp size={11} strokeWidth={2.5} className="pointer-events-none" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (nextChapter && !isProcessing && !isThisRowSwapping) {
-                                        handleSwapChapter(chapter.id, nextChapter.id);
-                                    }
-                                }}
-                                disabled={!nextChapter || isProcessing}
-                                className={`w-5 h-5 rounded flex items-center justify-center transition-all ${
-                                    !nextChapter || isProcessing
-                                        ? "opacity-20 cursor-not-allowed text-neutral-400"
-                                        : "cursor-pointer text-neutral-600 dark:text-neutral-300 hover:bg-amber-600 hover:text-white active:scale-90"
-                                }`}
-                                title={nextChapter ? `Turunkan ke #${displayOrder + 1}` : "Sudah di posisi terbawah"}
-                            >
-                                <ArrowDown size={11} strokeWidth={2.5} className="pointer-events-none" />
-                            </button>
-                        </div>
-                    </div>
+                <td className="py-3.5 px-4 w-20">
+                    <span className="text-[0.7rem] font-black px-2.5 py-1.5 bg-black/5 dark:bg-white/10 rounded-xl group-hover:bg-[#3E2723] dark:group-hover:bg-white group-hover:text-white dark:group-hover:text-black transition-colors font-mono min-w-[34px] text-center inline-block">
+                        #{displayOrder}
+                    </span>
                 </td>
 
                 {!isWeb && (

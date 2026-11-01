@@ -52,8 +52,8 @@ const SectionCard = ({
     children: React.ReactNode;
     className?: string;
 }) => (
-    <div className={`bg-white dark:bg-[#18181b] rounded-3xl border border-black/8 dark:border-white/10 shadow-sm overflow-hidden ${className}`}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-black/6 dark:border-white/6 bg-black/[0.015] dark:bg-white/[0.015]">
+    <div className={`bg-white dark:bg-[#18181b] rounded-3xl border border-black/8 dark:border-white/10 shadow-sm ${className}`}>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-black/6 dark:border-white/6 bg-black/[0.015] dark:bg-white/[0.015] rounded-t-3xl">
             <div className="flex items-center gap-3">
                 <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                     <Icon size={15} />
@@ -192,7 +192,7 @@ export default function AdminNovelForm({
                 {/* ─── LEFT COLUMN: MAIN CONTENT (COL 8) ──────────────────── */}
                 <div className="lg:col-span-8 space-y-6">
                     {/* Basic Info */}
-                    <SectionCard icon={User} title="Informasi Utama">
+                    <SectionCard icon={User} title="Informasi Utama" className="relative z-20">
                         <div className="space-y-4">
                             <div>
                                 <label htmlFor="title" className={labelClass}>
@@ -244,7 +244,7 @@ export default function AdminNovelForm({
                     </SectionCard>
 
                     {/* Classification */}
-                    <SectionCard icon={Globe} title="Format & Klasifikasi">
+                    <SectionCard icon={Globe} title="Format & Klasifikasi" className="relative z-30">
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label htmlFor="type" className={labelClass}>Tipe Format</label>
@@ -295,6 +295,7 @@ export default function AdminNovelForm({
                         icon={BookOpen} 
                         title="Sinopsis & Deskripsi Cerita"
                         badge="TipTap Rich Editor"
+                        className="relative z-10"
                     >
                         <div className="space-y-2">
                             <Editor 

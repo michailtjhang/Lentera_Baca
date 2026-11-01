@@ -133,7 +133,7 @@ export default function CustomSelect({
     }, [highlightedIndex, isOpen]);
 
     return (
-        <div ref={containerRef} className={`relative w-full ${className}`}>
+        <div ref={containerRef} className={`relative w-full ${isOpen ? "z-50" : "z-auto"} ${className}`}>
             {/* Hidden input so standard FormData or React form submissions pick up the value */}
             {name && <input type="hidden" name={name} value={selectedValue} id={id} />}
 

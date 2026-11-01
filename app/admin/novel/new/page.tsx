@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import WebNovelForm from "@/components/admin/NovelForms/WebNovelForm";
 import LightNovelForm from "@/components/admin/NovelForms/LightNovelForm";
 import Link from "next/link";
-import { ChevronLeft, PlusCircle, BookOpen, Layers } from "lucide-react";
+import { ChevronLeft, PlusCircle } from "lucide-react";
 
 export default async function NewNovelPage({
     searchParams
@@ -26,7 +26,7 @@ export default async function NewNovelPage({
     return (
         <div className="min-h-screen">
             {/* Desktop Page Sticky Header */}
-            <div className="sticky top-0 z-20 bg-[#F7F3EC]/90 dark:bg-[#0f0f0f]/90 backdrop-blur-xl border-b border-black/8 dark:border-white/8 px-6 lg:px-10 py-4">
+            <div className="sticky top-[53px] md:top-0 z-20 bg-[#F7F3EC]/95 dark:bg-[#0f0f0f]/95 backdrop-blur-xl border-b border-black/8 dark:border-white/8 px-6 lg:px-10 py-4">
                 <div className="flex items-center justify-between max-w-7xl mx-auto">
                     <div className="flex items-center gap-4">
                         <Link 
@@ -42,46 +42,17 @@ export default async function NewNovelPage({
                             <h1 className="text-sm font-black tracking-tight">Tambah Novel Baru</h1>
                         </div>
                     </div>
-
-                    {/* Format Type switcher */}
-                    <div className="flex items-center gap-1.5 bg-black/5 dark:bg-white/5 p-1 rounded-xl">
-                        <Link
-                            href="/admin/novel/new"
-                            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                                !isLightNovel 
-                                    ? "bg-amber-600 text-white shadow-sm" 
-                                    : "opacity-50 hover:opacity-100 text-[#3E2723] dark:text-white"
-                            }`}
-                        >
-                            <BookOpen size={13} />
-                            <span>Web Novel</span>
-                        </Link>
-                        <Link
-                            href="/admin/novel/new?type=lightnovel"
-                            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                                isLightNovel 
-                                    ? "bg-amber-600 text-white shadow-sm" 
-                                    : "opacity-50 hover:opacity-100 text-[#3E2723] dark:text-white"
-                            }`}
-                        >
-                            <Layers size={13} />
-                            <span>Light Novel</span>
-                        </Link>
-                    </div>
                 </div>
             </div>
 
             {/* Form Content */}
             <div className="p-6 lg:p-10 max-w-7xl mx-auto">
                 <div className="mb-8">
-                    <p className="text-[0.65rem] font-black uppercase tracking-[0.25em] opacity-40 mb-1">
-                        {isLightNovel ? "Format: Light Novel" : "Format: Web Novel"}
-                    </p>
                     <h2 className="text-3xl font-black tracking-tight text-[#2B1810] dark:text-white">
-                        {isLightNovel ? "Terbitkan Light Novel Baru" : "Terbitkan Web Novel Baru"}
+                        Tambah Novel Baru
                     </h2>
                     <p className="text-sm opacity-50 mt-1 font-medium">
-                        Lengkapi informasi cerita, penulis, volume, genre, dan sampul novel di bawah ini.
+                        Lengkapi informasi cerita, penulis, format, volume, genre, dan sampul novel di bawah ini.
                     </p>
                 </div>
 
