@@ -59,8 +59,6 @@ export default function AdminChapterForm({ chapter, volumes = [], action, novelT
                     key = uuidMatch[0];
                 } else if (url.includes("/api/gateway/")) {
                     key = url.split("/api/gateway/").pop()?.split("?")[0]?.split("/")[0];
-                } else if (url.includes("utfs.io/f/")) {
-                    key = url.split("/f/").pop()?.split("?")[0];
                 }
                 urls.push({ url, key });
             }

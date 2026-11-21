@@ -17,7 +17,7 @@ model Novel {
   illustrator   String?                                // penambahan illustrator
   description   String?
   coverImage    String?
-  coverImageKey String?                                // Key dari UploadThing
+  coverImageKey String?                                // Key dari SwiftGram
   type          NovelType @default(WEB)                // tipe novel
   region        Region    @default(OTHER)              // regional novel
   status        Status    @default(ONGOING)            // ongoing, complete, drop, hiatus
@@ -94,8 +94,8 @@ model Volume {
   id        String   @id @default(cuid())
   title     String   // Misal: "Volume 1", "Edisi Spesial"
   order     Int      @default(1)
-  fileUrl   String?  // URL dari UploadThing (Optional for WEB grouped volumes)
-  fileKey   String?  // Key dari UploadThing untuk hapus file
+  fileUrl   String?  // URL dari SwiftGram (Optional for WEB grouped volumes)
+  fileKey   String?  // Key dari SwiftGram untuk hapus file
   fileType  FileType @default(PDF)
   novelId   String
   novel     Novel    @relation(fields: [novelId], references: [id], onDelete: Cascade)

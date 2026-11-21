@@ -5,7 +5,6 @@ import { checkAdmin } from "@/lib/admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { NovelType, Region, Status, ChapterType } from "@prisma/client";
-import { utapi } from "@/lib/uploadthing";
 import { deleteFromSwiftGram, extractFileIdentifier } from "@/lib/swiftgram";
 import { generateSlug, getChapterSlug } from "@/lib/slug-utils";
 
@@ -236,7 +235,7 @@ export async function deleteNovel(novelId: string) {
 
     if (!novel) return;
 
-    // Cleanup files (SwiftGram & legacy UploadThing)
+    // Cleanup files from SwiftGram
     const keys: string[] = [];
     if (novel.coverImageKey) keys.push(novel.coverImageKey);
     novel.volumes.forEach(v => {
@@ -256,8 +255,6 @@ export async function deleteNovel(novelId: string) {
             if (url.includes("/api/gateway/")) {
                 const id = url.split("/api/gateway/").pop()?.split("?")[0] || "";
                 if (id) keys.push(id);
-            } else if (url.includes("utfs.io/f/")) {
-                keys.push(url.split("/f/").pop() || "");
             }
         }
     });
@@ -397,8 +394,6 @@ export async function deleteChapter(chapterId: string) {
             if (url.includes("/api/gateway/")) {
                 const id = url.split("/api/gateway/").pop()?.split("?")[0] || "";
                 if (id) keys.push(id);
-            } else if (url.includes("utfs.io/f/")) {
-                keys.push(url.split("/f/").pop() || "");
             }
         }
         if (keys.length > 0) {
@@ -420,7 +415,6 @@ export async function deleteFiles(keys: string | string[]) {
         if (keyArray.length === 0) return { success: true };
 
         const swiftgramIds: string[] = [];
-        const utKeys: string[] = [];
 
         for (const item of keyArray) {
             if (!item) continue;
@@ -428,23 +422,12 @@ export async function deleteFiles(keys: string | string[]) {
             if (!idOrKey) continue;
             if (type === "swiftgram") {
                 swiftgramIds.push(idOrKey);
-            } else if (type === "uploadthing") {
-                utKeys.push(idOrKey);
             }
         }
 
         // Delete from SwiftGram
         for (const id of swiftgramIds) {
             await deleteFromSwiftGram(id);
-        }
-
-        // Delete from legacy UploadThing if configured
-        if (utKeys.length > 0 && process.env.UPLOADTHING_TOKEN) {
-            try {
-                await utapi.deleteFiles(utKeys);
-            } catch (utErr) {
-                console.warn("UploadThing deleteFiles warning:", utErr);
-            }
         }
 
         return { success: true };

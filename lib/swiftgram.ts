@@ -44,7 +44,7 @@ export function isSwiftGramId(val: string): boolean {
 /**
  * Extract file identifier and storage type from URL or key string
  */
-export function extractFileIdentifier(urlOrKey: string): { type: "swiftgram" | "uploadthing" | "unknown"; idOrKey: string } {
+export function extractFileIdentifier(urlOrKey: string): { type: "swiftgram" | "unknown"; idOrKey: string } {
     if (!urlOrKey) return { type: "unknown", idOrKey: "" };
 
     const trimmed = urlOrKey.trim();
@@ -58,22 +58,13 @@ export function extractFileIdentifier(urlOrKey: string): { type: "swiftgram" | "
         }
     }
 
-    // Check UploadThing URL (e.g. https://utfs.io/f/{key})
-    if (trimmed.includes("utfs.io/f/")) {
-        const key = trimmed.split("/f/").pop()?.split("?")[0].trim() || "";
-        if (key) {
-            return { type: "uploadthing", idOrKey: key };
-        }
-    }
-
     // Direct UUID or any URL containing a SwiftGram UUID pattern
     const uuidMatch = trimmed.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
     if (uuidMatch) {
         return { type: "swiftgram", idOrKey: uuidMatch[0] };
     }
 
-    // Otherwise, assume it's UploadThing key or other legacy identifier
-    return { type: "uploadthing", idOrKey: trimmed };
+    return { type: "unknown", idOrKey: "" };
 }
 
 /**
