@@ -24,7 +24,7 @@ interface AdminNovelListCardProps {
     };
 }
 
-const ADULT_TAGS = ["18+", "adult", "mature", "r18", "smut", "ecchi"];
+const ADULT_TAGS = ["18+", "adult", "mature", "r18", "smut"];
 
 function hasAdultContent(tags?: { name: string }[]): boolean {
     if (!tags) return false;

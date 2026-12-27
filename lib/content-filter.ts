@@ -9,7 +9,6 @@ export const ADULT_KEYWORDS = [
   "r18",
   "r-18",
   "smut",
-  "ecchi",
   "hentai"
 ];
 

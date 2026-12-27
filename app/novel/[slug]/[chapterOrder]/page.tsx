@@ -17,7 +17,7 @@ interface PageProps {
 
 export const revalidate = 300;
 
-const ADULT_TAGS = ["18+", "adult", "mature", "r18", "smut", "ecchi"];
+const ADULT_TAGS = ["18+", "adult", "mature", "r18", "smut"];
 
 function isAdultContent(tags?: any[]): boolean {
     if (!tags || tags.length === 0) return false;
