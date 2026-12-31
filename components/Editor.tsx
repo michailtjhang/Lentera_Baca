@@ -7,7 +7,6 @@ import Underline from "@tiptap/extension-underline";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import { useSwiftGramUpload } from "@/lib/swiftgram-client";
-import { convertToWebP } from "@/lib/image-utils";
 import { deleteFiles } from "@/app/actions/novel-actions";
 import { 
     Bold, 
@@ -66,11 +65,12 @@ const MenuBar = ({ editor, onDeleteSelectedImage }: { editor: any; onDeleteSelec
         if (!file) return;
 
         try {
-            const webpFile = await convertToWebP(file);
-            await startUpload([webpFile]);
-        } catch (error: any) {
-            console.error("WebP conversion failed:", error);
-            alert(`Gagal memproses gambar: ${error.message}`);
+            await startUpload([file]);
+        } catch (error) {
+            // Error sudah ditangani oleh onUploadError
+            console.error("Image upload error:", error);
+        } finally {
+            e.target.value = "";
         }
     };
 

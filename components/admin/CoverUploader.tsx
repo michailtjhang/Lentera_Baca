@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useSwiftGramUpload } from "@/lib/swiftgram-client";
 import { Image as ImageIcon, X, Loader2, UploadCloud, RefreshCw } from "lucide-react";
 import { deleteFiles } from "@/app/actions/novel-actions";
-import { convertToWebP } from "@/lib/image-utils";
 
 interface CoverUploaderProps {
     onUploaded: (url: string, key: string) => void;
@@ -35,14 +34,14 @@ export default function CoverUploader({ onUploaded, currentUrl, currentKey }: Co
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        
+
         try {
-            // Konversi dan optimasi otomatis ke format WebP
-            const webpFile = await convertToWebP(file, { maxWidth: 1200, maxHeight: 1800, quality: 0.85 });
-            await startUpload([webpFile]);
-        } catch (error: any) {
-            console.error("Image processing error:", error);
-            alert(`Gagal memproses gambar: ${error.message}`);
+            await startUpload([file]);
+        } catch (error) {
+            // Error sudah ditangani oleh onUploadError
+            console.error("Image upload error:", error);
+        } finally {
+            e.target.value = "";
         }
     };
 

@@ -5,7 +5,6 @@ import { useFormStatus, useFormState } from "react-dom";
 import Editor from "@/components/Editor";
 import { useSwiftGramUpload, deleteUploadedFile } from "@/lib/swiftgram-client";
 import { Image as ImageIcon, Loader2, Trash2, ArrowUp, ArrowDown, Plus, CheckCircle2, Save } from "lucide-react";
-import { convertToWebP } from "@/lib/image-utils";
 import CustomSelect from "@/components/CustomSelect";
 
 interface ChapterFormProps {
@@ -121,6 +120,9 @@ export default function AdminChapterForm({ chapter, volumes = [], action, novelT
     };
     
     const { startUpload, isUploading } = useSwiftGramUpload({
+        maxWidth: 1920,
+        maxHeight: 1920,
+        quality: 0.85,
         onClientUploadComplete: (res) => {
             const file = res[0];
             if (file) {
@@ -139,10 +141,12 @@ export default function AdminChapterForm({ chapter, volumes = [], action, novelT
         if (!file) return;
 
         try {
-            const webpFile = await convertToWebP(file, { maxWidth: 1920, maxHeight: 1920, quality: 0.85 });
-            await startUpload([webpFile]);
-        } catch (err: any) {
-            alert("Gagal memproses gambar: " + err.message);
+            await startUpload([file]);
+        } catch (err) {
+            // Error sudah ditangani oleh onUploadError
+            console.error("Illustration upload error:", err);
+        } finally {
+            e.target.value = "";
         }
     };
 

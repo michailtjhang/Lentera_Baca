@@ -112,6 +112,8 @@ export async function uploadToSwiftGram(
         const rawText = await response.text();
 
         if (!response.ok) {
+            console.error(`SwiftGram upload failed [HTTP ${response.status}]:`, rawText.slice(0, 300));
+            const lowerText = rawText.toLowerCase();
             let errorMsg = `SwiftGram upload error: HTTP ${response.status} ${response.statusText}`;
             try {
                 const errJson = JSON.parse(rawText);
@@ -121,8 +123,17 @@ export async function uploadToSwiftGram(
             } catch {
                 if (rawText && rawText.length < 150) {
                     errorMsg = rawText;
-                } else if (rawText.includes("Cloudflare") || rawText.includes("Attention Required") || rawText.includes("403 Forbidden")) {
-                    errorMsg = "Akses diblokir oleh Cloudflare WAF/Bot Protection di domain SwiftGram (HTTP 403 Forbidden)";
+                } else if (
+                    lowerText.includes("cloudflare") ||
+                    lowerText.includes("just a moment") ||
+                    lowerText.includes("challenges.cloudflare.com") ||
+                    lowerText.includes("attention required") ||
+                    lowerText.includes("mod_security") ||
+                    lowerText.includes("modsecurity") ||
+                    lowerText.includes("imunify360") ||
+                    lowerText.includes("403 forbidden")
+                ) {
+                    errorMsg = "Akses diblokir oleh Cloudflare/WAF Protection di domain SwiftGram (HTTP 403 Forbidden)";
                 }
             }
 

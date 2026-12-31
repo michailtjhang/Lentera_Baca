@@ -58,68 +58,184 @@ export function useSwiftGramUpload(
                 console.warn("Direct upload config fetch failed, will use server proxy:", authErr);
             }
 
+            const baseMaxWidth = options.maxWidth || 1920;
+            const baseMaxHeight = options.maxHeight || 1920;
+            const baseQuality = options.quality || 0.82;
+
+            type DirectUploadAttempt =
+                | { ok: true; result: SwiftGramUploadedFile }
+                | { ok: false; status?: number; errorMessage: string; retryableForWaf: boolean };
+
+            type DirectUploadResponse = {
+                success?: boolean;
+                message?: string;
+                error?: string;
+                data?: {
+                    id?: string;
+                    original_name?: string;
+                    size?: number;
+                };
+            };
+
+            const attemptDirectUpload = async (targetFile: File): Promise<DirectUploadAttempt> => {
+                if (!directConfig) {
+                    return { ok: false, errorMessage: "Direct upload config tidak tersedia", retryableForWaf: false };
+                }
+
+                const fd = new FormData();
+                fd.append("file", targetFile, targetFile.name);
+
+                try {
+                    const directRes = await fetch(`${directConfig.baseUrl}/api/upload`, {
+                        method: "POST",
+                        headers: {
+                            "X-API-KEY": directConfig.apiKey,
+                            "Accept": "application/json",
+                        },
+                        body: fd,
+                    });
+
+                    const raw = await directRes.text();
+                    let directData: DirectUploadResponse = {};
+                    try {
+                        directData = raw ? (JSON.parse(raw) as DirectUploadResponse) : {};
+                    } catch {
+                        directData = {};
+                    }
+
+                    if (directRes.ok && directData.success && directData.data?.id) {
+                        return {
+                            ok: true,
+                            result: {
+                                url: `${directConfig.baseUrl}/api/gateway/${directData.data.id}`,
+                                key: directData.data.id,
+                                name: directData.data.original_name || targetFile.name,
+                                size: directData.data.size || targetFile.size,
+                            },
+                        };
+                    }
+
+                    const errorMessage =
+                        directData.message ||
+                        directData.error ||
+                        (raw && raw.length < 150 ? raw : `HTTP ${directRes.status} ${directRes.statusText}`);
+
+                    const isInvalidApiKey = errorMessage.toLowerCase().includes("invalid api key");
+                    const retryableForWaf = directRes.status === 403 && !isInvalidApiKey;
+
+                    return {
+                        ok: false,
+                        status: directRes.status,
+                        errorMessage,
+                        retryableForWaf,
+                    };
+                } catch (directErr: unknown) {
+                    // Fetch throw pada cross-origin upload umumnya terjadi akibat CORS error dari respons 403 Cloudflare/WAF
+                    return {
+                        ok: false,
+                        errorMessage: directErr instanceof Error ? directErr.message : String(directErr),
+                        retryableForWaf: true,
+                    };
+                }
+            };
+
             const results: SwiftGramUploadedFile[] = [];
 
-            for (let file of files) {
+            for (const originalFile of files) {
+                let file = originalFile;
+                const isImage = originalFile.type.startsWith("image/");
+
                 // Konversi gambar apa pun secara otomatis ke WebP sebelum di-upload
-                if (options.autoConvertToWebP !== false && file.type.startsWith("image/")) {
+                if (options.autoConvertToWebP !== false && isImage) {
                     try {
-                        file = await convertToWebP(file, {
-                            maxWidth: options.maxWidth || 1920,
-                            maxHeight: options.maxHeight || 1920,
-                            quality: options.quality || 0.82,
+                        file = await convertToWebP(originalFile, {
+                            maxWidth: baseMaxWidth,
+                            maxHeight: baseMaxHeight,
+                            quality: baseQuality,
                         });
-                    } catch (convErr: any) {
+                    } catch (convErr: unknown) {
+                        const msg = convErr instanceof Error ? convErr.message : String(convErr);
                         console.error("Gagal mengonversi gambar ke WebP:", convErr);
-                        throw new Error(`Gagal mengonversi gambar ke WebP: ${convErr.message}`);
+                        throw new Error(`Gagal mengonversi gambar ke WebP: ${msg}`);
                     }
                 }
 
-                const formData = new FormData();
-                formData.append("file", file, file.name);
-
                 let uploaded = false;
+                let lastDirectError = "";
 
                 // 1. Prioritaskan Direct Upload dari browser (menghindari blokir IP Datacenter Vercel oleh hosting)
                 if (directConfig) {
-                    try {
-                        const directRes = await fetch(`${directConfig.baseUrl}/api/upload`, {
-                            method: "POST",
-                            headers: {
-                                "X-API-KEY": directConfig.apiKey,
-                                "Accept": "application/json",
-                            },
-                            body: formData,
-                        });
+                    const attempt1 = await attemptDirectUpload(file);
+                    if (attempt1.ok) {
+                        results.push(attempt1.result);
+                        uploaded = true;
+                    } else {
+                        lastDirectError = attempt1.errorMessage;
+                        console.warn("Direct upload gagal:", attempt1.status ?? "NETWORK/CORS", attempt1.errorMessage);
 
-                        const directData = await directRes.json().catch(() => ({}));
+                        if (attempt1.retryableForWaf && isImage) {
+                            // Attempt 2: Re-encode ulang dari originalFile ke WebP dengan quality sedikit berbeda untuk mengubah signature byte biner
+                            console.warn("Direct upload blocked (kemungkinan WAF false positive), mencoba re-encode WebP...");
+                            try {
+                                const retryQuality = Math.max(0.65, Number((baseQuality - 0.04).toFixed(2)));
+                                file = await convertToWebP(originalFile, {
+                                    maxWidth: baseMaxWidth,
+                                    maxHeight: baseMaxHeight,
+                                    quality: retryQuality,
+                                    force: true,
+                                    outputFormat: "image/webp",
+                                });
+                                const attempt2 = await attemptDirectUpload(file);
+                                if (attempt2.ok) {
+                                    results.push(attempt2.result);
+                                    uploaded = true;
+                                } else {
+                                    lastDirectError = attempt2.errorMessage;
+                                    console.warn("Direct upload retry WebP gagal:", attempt2.status ?? "NETWORK/CORS", attempt2.errorMessage);
 
-                        if (directRes.ok && directData.success && directData.data?.id) {
-                            results.push({
-                                url: `${directConfig.baseUrl}/api/gateway/${directData.data.id}`,
-                                key: directData.data.id,
-                                name: directData.data.original_name || file.name,
-                                size: directData.data.size || file.size,
-                            });
-                            uploaded = true;
-                        } else {
-                            console.warn("Direct upload error, mencoba fallback server proxy:", directData);
+                                    if (attempt2.retryableForWaf) {
+                                        // Attempt 3: Fallback konversi dari originalFile ke JPEG
+                                        console.warn("Re-encode WebP masih diblokir, mencoba fallback konversi JPEG...");
+                                        file = await convertToWebP(originalFile, {
+                                            maxWidth: baseMaxWidth,
+                                            maxHeight: baseMaxHeight,
+                                            quality: 0.88,
+                                            force: true,
+                                            outputFormat: "image/jpeg",
+                                        });
+                                        const attempt3 = await attemptDirectUpload(file);
+                                        if (attempt3.ok) {
+                                            results.push(attempt3.result);
+                                            uploaded = true;
+                                        } else {
+                                            lastDirectError = attempt3.errorMessage;
+                                            console.warn("Direct upload fallback JPEG gagal:", attempt3.status ?? "NETWORK/CORS", attempt3.errorMessage);
+                                        }
+                                    }
+                                }
+                            } catch (retryErr: unknown) {
+                                console.warn("Gagal re-encode gambar untuk retry direct upload:", retryErr);
+                            }
                         }
-                    } catch (directErr) {
-                        console.warn("Direct upload failed, mencoba fallback server proxy:", directErr);
                     }
                 }
 
                 // 2. Fallback melalui Server Proxy (/api/upload) jika direct upload tidak berhasil
                 if (!uploaded) {
+                    const proxyFormData = new FormData();
+                    proxyFormData.append("file", file, file.name);
+
                     const res = await fetch("/api/upload", {
                         method: "POST",
-                        body: formData,
+                        body: proxyFormData,
                     });
 
                     const data = await res.json().catch(() => ({}));
 
                     if (!res.ok || !data.success || !data.data?.id) {
+                        if (lastDirectError) {
+                            console.warn("Server proxy fallback juga gagal. Direct upload error terakhir:", lastDirectError);
+                        }
                         const errMsg = data.error || data.message || `Upload gagal dengan status ${res.status}`;
                         throw new Error(errMsg);
                     }
